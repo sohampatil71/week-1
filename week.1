@@ -1,0 +1,95 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Product
+{
+    int pid;
+    char name[20];
+    int qty;
+    float price;
+    float total;
+};
+
+int main()
+{
+    struct Product p;
+    FILE *fp;
+    int i, searchId, found = 0;
+    float grandTotal = 0;
+
+    // Writing product details to file
+    fp = fopen("product.txt", "w");
+    if (fp == NULL)
+    {
+        printf("File cannot be opened!");
+        return 0;
+    }
+
+    printf("Enter details of 5 Products:\n");
+    for (i = 1; i <= 5; i++)
+    {
+        printf("\nProduct %d\n", i);
+        printf("Product ID: ");
+        scanf("%d", &p.pid);
+        printf("Product Name: ");
+        scanf("%s", p.name);
+        printf("Quantity: ");
+        scanf("%d", &p.qty);
+        printf("Price: ");
+        scanf("%f", &p.price);
+
+        p.total = p.qty * p.price;
+
+        fwrite(&p, sizeof(p), 1, fp);
+    }
+    fclose(fp);
+
+    // Reading and displaying product details
+    fp = fopen("product.txt", "r");
+    if (fp == NULL)
+    {
+        printf("File cannot be opened!");
+        return 0;
+    }
+
+    printf("\n-----------------------------------------------\n");
+    printf("ID\tName\tQty\tPrice\tTotal\n");
+    printf("-----------------------------------------------\n");
+
+    while (fread(&p, sizeof(p), 1, fp))
+    {
+        printf("%d\t%s\t%d\t%.2f\t%.2f\n",
+               p.pid, p.name, p.qty, p.price, p.total);
+        grandTotal += p.total;
+    }
+
+    printf("-----------------------------------------------\n");
+    printf("Total Bill = %.2f\n", grandTotal);
+    fclose(fp);
+
+    // Search product by Product ID
+    fp = fopen("product.txt", "r");
+    printf("\nEnter Product ID to search: ");
+    scanf("%d", &searchId);
+
+    while (fread(&p, sizeof(p), 1, fp))
+    {
+        if (p.pid == searchId)
+        {
+            printf("\nProduct Found!\n");
+            printf("ID: %d\nName: %s\nQuantity: %d\nPrice: %.2f\nTotal: %.2f\n",
+                   p.pid, p.name, p.qty, p.price, p.total);
+            found = 1;
+            break;
+        }
+    }
+
+    if (!found)
+    {
+        printf("\nProduct not found!\n");
+    }
+
+    fclose(fp);
+    return 0;
+}
